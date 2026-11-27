@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manipur Pharmacy Finder</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f0f7ff;padding:12px;padding-bottom:80px}
+.header{background:#0b5ed7;color:white;padding:18px;border-radius:14px}
+.header h2{font-size:21px}
+.header p{font-size:12px;opacity:.9;margin-top:4px}
+input,select{width:100%;padding:12px;margin:10px 0 6px;border:1px solid #ddd;border-radius:10px;font-size:15px}
+select{margin-top:0}
+.btns{display:flex;gap:8px;margin:8px 0 12px;flex-wrap:wrap}
+.btns button{padding:8px 14px;border:1px solid #0b5ed7;background:white;color:#0b5ed7;border-radius:20px;cursor:pointer}
+.btns button.active{background:#0b5ed7;color:white}
+.card{background:white;padding:14px;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 5px #ddd}
+.card b{font-size:17px}
+.card span{font-size:13px;color:#555}
+.top{display:flex;justify-content:space-between;align-items:center}
+.open{color:white;background:#198754;padding:4px 10px;border-radius:20px;font-size:12px}
+.closed{color:white;background:#dc3545;padding:4px 10px;border-radius:20px;font-size:12px}
+.call{margin-top:10px;display:flex;gap:8px}
+.call a{flex:1;text-align:center;text-decoration:none;padding:10px;border-radius:10px;font-weight:bold;font-size:14px}
+.call-btn{background:#0b5ed7;color:white}
+.wa-btn{background:#25D366;color:white}
+.med{margin-top:8px;background:#e7f1ff;padding:8px 10px;border-radius:8px;font-size:13px}
+.addbox{background:white;padding:14px;border-radius:12px;margin-top:16px}
+.addbox h3{font-size:16px;margin-bottom:8px}
+.addbox input{margin:6px 0}
+.addbox button{width:100%;padding:12px;background:#198754;color:white;border:0;border-radius:10px;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h2>💊 Manipur Pharmacy Finder</h2>
+  <p>Imphal • Moirang • Thoubal • Bishnupur | Akhangba medicine kaya da fang-gani?</p>
+</div>
+
+<input type="text" id="search" placeholder="Medicine thiyo... Paracetamol, Crocin, Azithromycin" onkeyup="render()">
+
+<select id="city" onchange="render()">
+  <option value="All">Manipur Pumba - City Pumba</option>
+  <option value="Imphal">Imphal</option>
+  <option value="Moirang">Moirang</option>
+  <option value="Thoubal">Thoubal</option>
+  <option value="Bishnupur">Bishnupur</option>
+  <option value="Churachandpur">Churachandpur</option>
+</select>
+
+<div class="btns">
+  <button class="active" onclick="setFilter('All',this)">Manipur Pumba</button>
+  <button onclick="setFilter('Open',this)">Ahongba Mamal</button>
+  <button onclick="setFilter('24 Hours',this)">24 Hours</button>
+  <button onclick="setFilter('Home Delivery',this)">Home Delivery</button>
+</div>
+
+<div id="list"></div>
+
+<div class="addbox">
+  <h3>➕ Nanggi Pharmacy gi Ming Happiyu</h3>
+  <input id="pName" placeholder="Pharmacy Ming">
+  <input id="pCity" placeholder="City - Imphal / Moirang">
+  <input id="pMed" placeholder="Medicine - Crocin, Paracetamol">
+  <input id="pPhone" placeholder="Phone - 98XXXXXXX">
+  <button onclick="addPharmacy()">Add Pharmacy</button>
+</div>
+
+<script>
+let data = [
+  {name:"Khurumjari Pharmacy", city:"Imphal", area:"Uripok, Imphal", phone:"9862012345", open:true, tag:"24 Hours", meds:"Paracetamol, Crocin, Azithromycin, Vitamin C", time:"24 Hours Hongba"},
+  {name:"Moirang Medical Store", city:"Moirang", area:"Moirang Bazar", phone:"9862023456", open:true, tag:"Home Delivery", meds:"Crocin, Dolo 650, Cetirizine, ORS", time:"7 AM - 10 PM"},
+  {name:"Thoubal Pharmacy", city:"Thoubal", area:"Thoubal Bazar", phone:"9862034567", open:false, tag:"Home Delivery", meds:"Paracetamol, Insulin, BP Medicine", time:"8 AM - 9 PM"},
+  {name:"Bishnupur Life Care", city:"Bishnupur", area:"Bishnupur Main Road", phone:"9862045678", open:true, tag:"24 Hours", meds:"Azithromycin, Dolo, Cough Syrup", time:"24 Hours Hongba"},
+  {name:"Churachandpur Medico", city:"Churachandpur", area:"Tuibong Bazar", phone:"9862056789", open:true, tag:"Home Delivery", meds:"Paracetamol, Diabetes Medicine, ORS", time:"8 AM - 10 PM"},
+];
+
+let filter = "All";
+
+function setFilter(f, btn){
+  filter = f;
+  document.querySelectorAll(".btns button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+}
+
+function render(){
+  let q = document.getElementById("search").value.toLowerCase();
+  let city = document.getElementById("city").value;
+  let html = "";
+  data.forEach(p=>{
+    let matchSearch = (p.name.toLowerCase().includes(q) || p.meds.toLowerCase().includes(q) || p.city.toLowerCase().includes(q));
+    let matchCity = (city=="All" || p.city==city);
+    let matchFilter = true;
+    if(filter=="Open") matchFilter = p.open==true;
+    if(filter=="24 Hours" || filter=="Home Delivery") matchFilter = p.tag==filter;
+    if(matchSearch && matchCity && matchFilter){
+      html += `<div class="card">
+        <div class="top"><b>💊 ${p.name}</b><span class="${p.open?'open':'closed'}">${p.open?'● Hongba':'● Khangba'}</span></div>
+        <span>📍 ${p.area} • ${p.city} • ${p.time} • ${p.tag}</span>
+        <div class="med">💊 <b>Leiba Medicine:</b> ${p.meds}</div>
+        <div class="call">
+          <a class="call-btn" href="tel:${p.phone}">📞 Call Tou</a>
+          <a class="wa-btn" href="https://wa.me/91${p.phone}?text=Hello, ${p.meds} leibra?">WhatsApp Tou</a>
+        </div>
+      </div>`;
+    }
+  });
+  document.getElementById("list").innerHTML = html || "<p style='text-align:center;padding:20px'>Pharmacy / Medicine phangdre!</p>";
+}
+
+function addPharmacy(){
+  let n=document.getElementById("pName").value;
+  let c=document.getElementById("pCity").value;
+  let m=document.getElementById("pMed").value;
+  let ph=document.getElementById("pPhone").value;
+  if(!n||!c||!m||!ph){ alert("Pumba haplo!"); return; }
+  data.unshift({name:n, city:c, area:c, phone:ph, open:true, tag:"Home Delivery", meds:m, time:"Houjik Hongba"});
+  render();
+  alert("Pharmacy haple! ✅");
+  document.getElementById("pName").value=""; document.getElementById("pCity").value=""; document.getElementById("pMed").value=""; document.getElementById("pPhone").value="";
+}
+render();
+</script>
+</body>
+</html>
